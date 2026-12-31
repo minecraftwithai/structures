@@ -1,0 +1,82 @@
+[project]
+name = "structures"
+version = "0.1.0"
+description = "Lets Claude build Minecraft structures (.nbt) step by step and see them (MCP server)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.15"
+dependencies = [
+    "mcp>=2.4.1",
+    "numpy>=2.6.0",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+structures-mcp = "structures.adapters.mcp.server:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.29",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.15"]
+build-backend = "uv_build"
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+# Code blocks in SPECs/docs are illustrative; do not lint or reformat them.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "NPY", "PL", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR2004"]
+# Geometry and pixels: 3 axes, 255 levels, one return per kind of block or tag.
+"src/structures/core/**" = ["PLR2004", "PLR0911"]
+
+# --------------------------------------------------------------------------- mypy
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not perf",
+    "--cov=structures",
+    "--cov-report=term-missing",
+]
+markers = ["perf: performance tests (run explicitly with `pytest -m perf`)"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["structures"]
